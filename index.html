@@ -1,0 +1,620 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TypeMaster - Typing Speed Tester</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+body {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #667eea, #764ba2, #f093fb);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 25px;
+    transition: 0.4s;
+}
+
+body.dark {
+    background: linear-gradient(135deg, #141e30, #243b55);
+    color: white;
+}
+
+.container {
+    width: 100%;
+    max-width: 950px;
+    background: rgba(255,255,255,0.96);
+    padding: 35px;
+    border-radius: 25px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.25);
+    color: #222;
+}
+
+.dark .container {
+    background: #1e293b;
+    color: white;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+h1 {
+    font-size: 32px;
+    color: #7650d6;
+}
+
+.dark h1 {
+    color: #c4b5fd;
+}
+
+.subtitle {
+    color: #777;
+    margin-top: 5px;
+}
+
+.dark .subtitle {
+    color: #cbd5e1;
+}
+
+button, select {
+    border: none;
+    outline: none;
+    padding: 12px 18px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.theme-btn {
+    background: #252b48;
+    color: white;
+}
+
+.settings {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.settings select {
+    flex: 1;
+    min-width: 130px;
+    background: #eeeaff;
+    color: #5b42a5;
+}
+
+.dark .settings select {
+    background: #334155;
+    color: white;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.stat-card {
+    padding: 20px 10px;
+    text-align: center;
+    border-radius: 15px;
+    background: linear-gradient(135deg,#e0c3fc,#8ec5fc);
+    transition: 0.3s;
+}
+
+.stat-card:hover {
+    transform: translateY(-5px);
+}
+
+.stat-card h2 {
+    font-size: 30px;
+    color: #39246e;
+}
+
+.stat-card p {
+    font-size: 13px;
+    color: #39246e;
+    font-weight: 600;
+}
+
+.text-box {
+    background: #f5f3ff;
+    border: 2px solid #ddd4ff;
+    border-radius: 15px;
+    padding: 22px;
+    margin-bottom: 20px;
+    line-height: 2;
+    font-size: 18px;
+    min-height: 135px;
+    color: #555;
+}
+
+.dark .text-box {
+    background: #334155;
+    border-color: #475569;
+    color: #e2e8f0;
+}
+
+.correct {
+    color: #16a34a;
+    background: #dcfce7;
+}
+
+.incorrect {
+    color: #dc2626;
+    background: #fee2e2;
+    text-decoration: underline;
+}
+
+.current {
+    border-left: 2px solid #7650d6;
+}
+
+textarea {
+    width: 100%;
+    height: 130px;
+    padding: 18px;
+    font-size: 16px;
+    resize: none;
+    border: 2px solid #c4b5fd;
+    border-radius: 15px;
+    outline: none;
+    background: white;
+    color: #222;
+    margin-bottom: 20px;
+}
+
+textarea:focus {
+    border-color: #7650d6;
+    box-shadow: 0 0 10px #c4b5fd;
+}
+
+.dark textarea {
+    background: #334155;
+    color: white;
+    border-color: #64748b;
+}
+
+.buttons {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.buttons button {
+    flex: 1;
+    min-width: 120px;
+    color: white;
+    background: linear-gradient(135deg,#667eea,#764ba2);
+    transition: 0.3s;
+}
+
+.buttons button:hover {
+    transform: scale(1.04);
+    box-shadow: 0 5px 15px #aaa;
+}
+
+.progress-container {
+    height: 10px;
+    background: #ddd;
+    border-radius: 20px;
+    overflow: hidden;
+    margin: 15px 0 25px;
+}
+
+.progress {
+    width: 0%;
+    height: 100%;
+    background: linear-gradient(90deg,#667eea,#f093fb);
+    transition: width 0.3s;
+}
+
+.result {
+    display: none;
+    margin-top: 25px;
+    padding: 22px;
+    text-align: center;
+    background: #e9d5ff;
+    border-radius: 15px;
+    color: #39246e;
+}
+
+.result h2 {
+    margin-bottom: 10px;
+}
+
+.result p {
+    margin: 8px;
+    font-weight: 600;
+}
+
+footer {
+    text-align: center;
+    margin-top: 25px;
+    color: #888;
+    font-size: 13px;
+}
+
+@media(max-width:650px) {
+    .container {
+        padding: 20px;
+    }
+
+    h1 {
+        font-size: 25px;
+    }
+
+    .stats {
+        grid-template-columns: repeat(2,1fr);
+    }
+
+    .text-box {
+        font-size: 16px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<header>
+    <div>
+        <h1>⌨️ TypeMaster</h1>
+        <p class="subtitle">Improve your typing speed and accuracy!</p>
+    </div>
+    <button class="theme-btn" id="themeBtn">🌙 Dark Mode</button>
+</header>
+
+<div class="settings">
+    <select id="duration">
+        <option value="30">30 Seconds</option>
+        <option value="60" selected>60 Seconds</option>
+        <option value="120">120 Seconds</option>
+    </select>
+
+    <select id="difficulty">
+        <option value="easy">Easy</option>
+        <option value="medium" selected>Medium</option>
+        <option value="hard">Hard</option>
+    </select>
+</div>
+
+<div class="stats">
+
+    <div class="stat-card">
+        <h2 id="timer">60</h2>
+        <p>TIME LEFT</p>
+    </div>
+
+    <div class="stat-card">
+        <h2 id="wpm">0</h2>
+        <p>WPM</p>
+    </div>
+
+    <div class="stat-card">
+        <h2 id="accuracy">100%</h2>
+        <p>ACCURACY</p>
+    </div>
+
+    <div class="stat-card">
+        <h2 id="best">0</h2>
+        <p>BEST WPM</p>
+    </div>
+
+</div>
+
+<div class="text-box" id="sampleText"></div>
+
+<div class="progress-container">
+    <div class="progress" id="progress"></div>
+</div>
+
+<textarea id="typingInput"
+placeholder="Start typing here..."
+spellcheck="false"
+autocapitalize="off"
+autocomplete="off"
+autocorrect="off"></textarea>
+
+<div class="buttons">
+    <button id="restartBtn">↻ Restart</button>
+    <button id="newTextBtn">✦ New Text</button>
+</div>
+
+<div class="result" id="result">
+    <h2>🎉 Test Completed!</h2>
+    <p id="finalWpm"></p>
+    <p id="finalAccuracy"></p>
+    <p id="finalCorrect"></p>
+    <p id="finalIncorrect"></p>
+    <h3 id="message"></h3>
+</div>
+
+<footer>
+    TypeMaster © 2026 | Practice Every Day, Improve Every Day 🚀
+</footer>
+
+</div>
+
+<script>
+
+const passages = {
+
+easy: [
+"The sun rises in the east and sets in the west.",
+"Practice makes a person perfect. Keep learning every day.",
+"Learning new skills helps us become better in life.",
+"Success comes to those who work hard and never give up."
+],
+
+medium: [
+"Technology is changing the world and making our daily lives easier. Learning programming helps students build creative solutions.",
+"Computer science is an exciting field that combines logical thinking, creativity, and problem solving skills.",
+"Consistency and dedication are the keys to achieving success. Small improvements every day can create big results."
+],
+
+hard: [
+"JavaScript enables developers to create interactive applications using functions, objects, arrays, and asynchronous programming techniques.",
+"Artificial intelligence, cybersecurity, cloud computing, and machine learning are transforming the modern technology landscape.",
+"Successful software development requires problem-solving abilities, logical reasoning, efficient algorithms, and continuous learning."
+]
+
+};
+
+const sampleText = document.getElementById("sampleText");
+const typingInput = document.getElementById("typingInput");
+const timerDisplay = document.getElementById("timer");
+const wpmDisplay = document.getElementById("wpm");
+const accuracyDisplay = document.getElementById("accuracy");
+const bestDisplay = document.getElementById("best");
+const progress = document.getElementById("progress");
+const result = document.getElementById("result");
+
+let originalText = "";
+let timeLeft = 60;
+let totalTime = 60;
+let timer = null;
+let started = false;
+let finished = false;
+let bestWpm = Number(localStorage.getItem("bestWpm")) || 0;
+
+bestDisplay.textContent = bestWpm;
+
+function getNewText() {
+
+    const level = document.getElementById("difficulty").value;
+    const list = passages[level];
+
+    originalText = list[Math.floor(Math.random() * list.length)];
+
+    displayText("");
+}
+
+function displayText(input) {
+
+    sampleText.innerHTML = "";
+
+    originalText.split("").forEach((char, index) => {
+
+        const span = document.createElement("span");
+
+        span.textContent = char;
+
+        if(index < input.length) {
+
+            if(input[index] === char) {
+                span.classList.add("correct");
+            } else {
+                span.classList.add("incorrect");
+            }
+
+        } else if(index === input.length) {
+            span.classList.add("current");
+        }
+
+        sampleText.appendChild(span);
+
+    });
+
+}
+
+function startTimer() {
+
+    if(started || finished) return;
+
+    started = true;
+
+    timer = setInterval(() => {
+
+        timeLeft--;
+
+        timerDisplay.textContent = timeLeft;
+
+        progress.style.width =
+            ((totalTime - timeLeft) / totalTime * 100) + "%";
+
+        if(timeLeft <= 0) {
+            endTest();
+        }
+
+    }, 1000);
+
+}
+
+function calculateResults() {
+
+    const typed = typingInput.value;
+
+    let correct = 0;
+    let incorrect = 0;
+
+    for(let i = 0; i < typed.length; i++) {
+
+        if(typed[i] === originalText[i]) {
+            correct++;
+        } else {
+            incorrect++;
+        }
+
+    }
+
+    const elapsed = Math.max(
+        (totalTime - timeLeft) / 60,
+        1 / 60
+    );
+
+    const wpm = Math.round((correct / 5) / elapsed);
+
+    const accuracy = typed.length > 0
+        ? Math.round((correct / typed.length) * 100)
+        : 100;
+
+    wpmDisplay.textContent = wpm;
+    accuracyDisplay.textContent = accuracy + "%";
+
+    return {wpm, accuracy, correct, incorrect};
+}
+
+typingInput.addEventListener("input", () => {
+
+    if(finished) return;
+
+    if(typingInput.value.length > 0) {
+        startTimer();
+    }
+
+    displayText(typingInput.value);
+
+    const stats = calculateResults();
+
+    if(typingInput.value.length >= originalText.length) {
+        endTest();
+    }
+
+});
+
+function endTest() {
+
+    if(finished) return;
+
+    finished = true;
+
+    clearInterval(timer);
+
+    typingInput.disabled = true;
+
+    const stats = calculateResults();
+
+    if(stats.wpm > bestWpm) {
+
+        bestWpm = stats.wpm;
+
+        localStorage.setItem("bestWpm", bestWpm);
+
+        bestDisplay.textContent = bestWpm;
+
+    }
+
+    document.getElementById("finalWpm").textContent =
+        "Typing Speed: " + stats.wpm + " WPM";
+
+    document.getElementById("finalAccuracy").textContent =
+        "Accuracy: " + stats.accuracy + "%";
+
+    document.getElementById("finalCorrect").textContent =
+        "Correct Characters: " + stats.correct;
+
+    document.getElementById("finalIncorrect").textContent =
+        "Incorrect Characters: " + stats.incorrect;
+
+    document.getElementById("message").textContent =
+        stats.wpm >= 50 ? "Excellent Typing! 🏆" :
+        stats.wpm >= 30 ? "Great Job! 👏" :
+        "Keep Practicing! 💪";
+
+    result.style.display = "block";
+
+}
+
+function restartTest() {
+
+    clearInterval(timer);
+
+    timeLeft = Number(document.getElementById("duration").value);
+    totalTime = timeLeft;
+
+    started = false;
+    finished = false;
+
+    typingInput.disabled = false;
+    typingInput.value = "";
+
+    timerDisplay.textContent = timeLeft;
+    wpmDisplay.textContent = "0";
+    accuracyDisplay.textContent = "100%";
+
+    progress.style.width = "0%";
+
+    result.style.display = "none";
+
+    getNewText();
+
+    typingInput.focus();
+
+}
+
+document.getElementById("restartBtn")
+.addEventListener("click", restartTest);
+
+document.getElementById("newTextBtn")
+.addEventListener("click", () => {
+
+    restartTest();
+
+});
+
+document.getElementById("duration")
+.addEventListener("change", restartTest);
+
+document.getElementById("difficulty")
+.addEventListener("change", restartTest);
+
+document.getElementById("themeBtn")
+.addEventListener("click", () => {
+
+    document.body.classList.toggle("dark");
+
+    const dark = document.body.classList.contains("dark");
+
+    document.getElementById("themeBtn").textContent =
+        dark ? "☀️ Light Mode" : "🌙 Dark Mode";
+
+});
+
+getNewText();
+restartTest();
+
+</script>
+
+</body>
+</html>
